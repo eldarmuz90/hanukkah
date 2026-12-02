@@ -404,11 +404,10 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
 <script>
 // Confetti on the first visit (per browser). Gold, blue and white, like the invitation.
 (() => {
-  let seen = false;
-  try { seen = localStorage.getItem("hanuka-confetti") === "1"; localStorage.setItem("hanuka-confetti", "1"); } catch {}
-  if (location.hash === "#confetti") seen = false;
-  if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
+  let running = false;
+  function launch() {
+  if (running) return;
+  running = true;
   const cv = document.createElement("canvas");
   cv.setAttribute("aria-hidden", "true");
   cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20";
@@ -468,8 +467,22 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
       ctx.restore();
     }
     if (alive && frame < 600) requestAnimationFrame(tick);
-    else { removeEventListener("resize", size); cv.remove(); }
+    else { removeEventListener("resize", size); cv.remove(); running = false; }
   })();
+  }
+
+  // #confetti in the link always plays it (and works when the page is already open)
+  function fromHash() {
+    if (location.hash !== "#confetti") return false;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+    launch(); return true;
+  }
+  addEventListener("hashchange", fromHash);
+  if (fromHash()) return;
+
+  let seen = false;
+  try { seen = localStorage.getItem("hanuka-confetti") === "1"; localStorage.setItem("hanuka-confetti", "1"); } catch {}
+  if (!seen && !matchMedia("(prefers-reduced-motion: reduce)").matches) launch();
 })();
 </script>
 </body>
