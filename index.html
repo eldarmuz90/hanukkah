@@ -189,9 +189,7 @@ body {
   background: var(--panel-line); color: var(--cream);
 }
 .dish.open { border: 1.5px dashed var(--gold-soft); }
-.dish.taken { background: var(--night-deep); border-color: transparent; min-height: 0; }
 .dish.taken .icon, .dish.mine .icon { position: relative; }
-.dish.taken .icon { filter: grayscale(.85); opacity: .7; }
 .dish.taken .icon::after, .dish.mine .icon::after {
   content: "✓"; position: absolute; bottom: -2px; left: -2px;
   width: 20px; height: 20px; border-radius: 50%;
@@ -200,10 +198,9 @@ body {
   background: var(--ok); color: var(--night-deep);
   border: 2px solid var(--night-deep);
 }
-.dish.taken .label { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
 .dish.taken .status { color: var(--cream); }
-.dish.mine { border-color: var(--mine); background: color-mix(in srgb, var(--mine) 18%, var(--panel)); }
-.dish.mine .status { color: var(--cream); }
+.dish.taken, .dish.mine { border-color: var(--mine); background: color-mix(in srgb, var(--mine) 18%, var(--panel)); }
+.dish.taken .status, .dish.mine .status { color: var(--cream); }
 .dish.taken .status, .dish.mine .status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .who {
   display: inline-flex; align-items: center; gap: 5px;
@@ -211,7 +208,7 @@ body {
   padding: 5px 11px; border-radius: 999px;
   background: var(--panel-line); color: var(--cream);
 }
-.dish.mine .who { background: var(--gold); color: var(--night-deep); }
+.dish.taken .who, .dish.mine .who { background: var(--gold); color: var(--night-deep); }
 .undo {
   margin-inline-start: auto;
   font-size: .82rem; color: var(--muted);
@@ -530,7 +527,7 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
 // Self-update: GitHub Pages lets browsers keep a copy for 10 minutes.
 // If a newer version is online, refresh the browser's copy and reload once.
 (() => {
-  const VERSION = "8";
+  const VERSION = "9";
   addEventListener("load", async () => {
     try {
       const html = await fetch(location.pathname, { cache: "reload" }).then(r => r.text());
