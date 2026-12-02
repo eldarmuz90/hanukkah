@@ -485,5 +485,23 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
   if (!seen && !matchMedia("(prefers-reduced-motion: reduce)").matches) launch();
 })();
 </script>
+<script>
+// Self-update: GitHub Pages lets browsers keep a copy for 10 minutes.
+// If a newer version is online, refresh the browser's copy and reload once.
+(() => {
+  const VERSION = "7";
+  addEventListener("load", async () => {
+    try {
+      const html = await fetch(location.pathname, { cache: "reload" }).then(r => r.text());
+      const m = html.match(/const VERSION = "(\d+)"/);
+      if (!m || m[1] === VERSION) return;
+      const key = "hanuka-reloaded-" + m[1];
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+      location.reload();
+    } catch {}
+  });
+})();
+</script>
 </body>
 </html>
