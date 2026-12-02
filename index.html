@@ -443,6 +443,7 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
 // Confetti on the first visit (per browser). Gold, blue and white, like the invitation.
 (() => {
   let running = false;
+  const gentle = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function launch() {
   if (running) return;
   running = true;
@@ -462,7 +463,15 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
   for (let i = 0; i < N; i++) {
     const fromLeft = i % 2 === 0;
     const star = Math.random() < 0.12;
-    parts.push({
+    parts.push(gentle ? {
+      x: Math.random() * W, y: -20 - Math.random() * H * 0.6,
+      vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random() * 1.5,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
+      rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.06,
+      tilt: Math.random() * Math.PI * 2,
+      color: star ? "#f6cf5a" : COLORS[(Math.random() * COLORS.length) | 0],
+      star, delay: 0,
+    } : {
       x: fromLeft ? -10 : W + 10,
       y: H * (0.55 + Math.random() * 0.35),
       vx: (fromLeft ? 1 : -1) * (4 + Math.random() * 7) * (W < 500 ? 0.7 : 1),
@@ -493,7 +502,7 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
     let alive = 0;
     for (const p of parts) {
       if (frame < p.delay) { alive++; continue; }
-      p.vy += 0.28; p.vx *= 0.985; p.vy = Math.min(p.vy, 4.5);
+      if (!gentle) { p.vy += 0.28; p.vx *= 0.985; p.vy = Math.min(p.vy, 4.5); }
       p.x += p.vx + Math.sin((frame + p.tilt * 20) / 14) * 0.8;
       p.y += p.vy; p.rot += p.vr;
       if (p.y > H + 20) continue;
@@ -504,7 +513,7 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
       else ctx.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(frame / 8 + p.tilt)), p.w, p.h * Math.abs(Math.cos(frame / 8 + p.tilt)) + 0.5);
       ctx.restore();
     }
-    if (alive && frame < 600) requestAnimationFrame(tick);
+    if (alive && frame < (gentle ? 900 : 600)) requestAnimationFrame(tick);
     else { removeEventListener("resize", size); cv.remove(); running = false; }
   })();
   }
@@ -519,15 +528,18 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
   if (fromHash()) return;
 
   let seen = false;
-  try { seen = localStorage.getItem("hanuka-confetti") === "1"; localStorage.setItem("hanuka-confetti", "1"); } catch {}
-  if (!seen && !matchMedia("(prefers-reduced-motion: reduce)").matches) launch();
+  try { seen = localStorage.getItem("hanuka-confetti-2") === "1"; } catch {}
+  if (!seen) {
+    launch();
+    try { localStorage.setItem("hanuka-confetti-2", "1"); } catch {}
+  }
 })();
 </script>
 <script>
 // Self-update: GitHub Pages lets browsers keep a copy for 10 minutes.
 // If a newer version is online, refresh the browser's copy and reload once.
 (() => {
-  const VERSION = "9";
+  const VERSION = "10";
   addEventListener("load", async () => {
     try {
       const html = await fetch(location.pathname, { cache: "reload" }).then(r => r.text());
