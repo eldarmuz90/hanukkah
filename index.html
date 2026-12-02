@@ -26,6 +26,7 @@
   --cream: #fbf3df;
   --muted: #aeb8dc;
   --mine: #3f8cff;
+  --ok: #7ed6a0;
   --font-display: "Secular One", "Arial Hebrew", "Noto Sans Hebrew", sans-serif;
   --font-body: "Assistant", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
   color-scheme: dark;
@@ -174,8 +175,32 @@ body {
 .dish .label { font-weight: 700; font-size: 1.1rem; }
 .dish .status { font-size: .93rem; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
 .dish.open .status { color: var(--gold); }
-.dish.taken { background: var(--night-deep); }
-.dish.taken .label { color: var(--muted); }
+.group { display: grid; gap: 12px; }
+.group-title {
+  margin: 0; font-family: var(--font-display); font-weight: 400;
+  font-size: 1.25rem; color: var(--gold);
+  display: flex; align-items: center; gap: 10px;
+}
+.group-title.taken-title { color: var(--muted); }
+.count {
+  font-family: var(--font-body); font-weight: 700; font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 10px; border-radius: 999px;
+  background: var(--panel-line); color: var(--cream);
+}
+.dish.open { border: 1.5px dashed var(--gold-soft); }
+.dish.taken { background: var(--night-deep); border-color: transparent; min-height: 0; }
+.dish.taken .icon, .dish.mine .icon { position: relative; }
+.dish.taken .icon { filter: grayscale(.85); opacity: .7; }
+.dish.taken .icon::after, .dish.mine .icon::after {
+  content: "✓"; position: absolute; bottom: -2px; left: -2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: .75rem; font-weight: 700; line-height: 1;
+  background: var(--ok); color: var(--night-deep);
+  border: 2px solid var(--night-deep);
+}
+.dish.taken .label { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
 .dish.taken .status { color: var(--cream); }
 .dish.mine { border-color: var(--mine); background: color-mix(in srgb, var(--mine) 18%, var(--panel)); }
 .dish.mine .status { color: var(--cream); }
@@ -193,6 +218,7 @@ body {
   text-decoration: underline; text-underline-offset: 3px;
 }
 .dish.mine:hover .undo { color: var(--cream); }
+.by { font-size: .88rem; color: var(--muted); }
 .dish.busy { opacity: .6; }
 
 .notice {
@@ -264,7 +290,14 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
 
     <div class="notice" id="notice" hidden></div>
 
-    <ul class="dishes" id="dishes"></ul>
+    <div class="group" id="group-open">
+      <h3 class="group-title">עדיין פנוי <span class="count" id="count-open"></span></h3>
+      <ul class="dishes" id="dishes-open"></ul>
+    </div>
+    <div class="group" id="group-taken">
+      <h3 class="group-title taken-title">כבר נלקח <span class="count" id="count-taken"></span></h3>
+      <ul class="dishes" id="dishes-taken"></ul>
+    </div>
   </section>
 
   <footer>מחכים לראות את כולם · חג אורים שמח</footer>
@@ -293,7 +326,7 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
   ];
 
   const $ = (id) => document.getElementById(id);
-  const listEl = $("dishes"), candlesEl = $("candles"), progressEl = $("progress-text");
+  const openEl = $("dishes-open"), takenEl = $("dishes-taken"), candlesEl = $("candles"), progressEl = $("progress-text");
   const nameEl = $("guest-name"), noticeEl = $("notice"), toastEl = $("toast");
 
   let claims = {};          // { dishId: name }
@@ -312,7 +345,8 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
 
   function render() {
     const me = nameEl.value;
-    listEl.textContent = "";
+    openEl.textContent = ""; takenEl.textContent = "";
+    const takenItems = [];
     let takenCount = 0;
     DISHES.forEach(d => {
       const owner = claims[d.id] || "";
@@ -330,14 +364,21 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
       else if (owner) {
         const who = document.createElement("span"); who.className = "who"; who.textContent = owner;
         status.appendChild(who);
+        if (!isMine) { const by = document.createElement("span"); by.className = "by"; by.textContent = "מביא/ה"; status.appendChild(by); }
         if (isMine) { const undo = document.createElement("span"); undo.className = "undo"; undo.textContent = "ביטול"; status.appendChild(undo); }
       }
       else status.textContent = online ? "פנוי · לחצו כדי לקחת" : "פנוי";
       btn.append(icon, label, status);
       btn.disabled = !ready || !online || pending !== null || (!!owner && !isMine);
       btn.addEventListener("click", () => toggle(d, isMine));
-      li.appendChild(btn); listEl.appendChild(li);
+      li.appendChild(btn);
+      if (owner) takenItems.push({ li, mine: isMine }); else openEl.appendChild(li);
     });
+    takenItems.sort((a, b) => b.mine - a.mine).forEach(t => takenEl.appendChild(t.li));
+    $("count-open").textContent = DISHES.length - takenCount;
+    $("count-taken").textContent = takenCount;
+    $("group-open").hidden = ready && takenCount === DISHES.length;
+    $("group-taken").hidden = takenCount === 0;
     [...candlesEl.children].forEach((c, i) => c.classList.toggle("lit", i < takenCount));
     if (ready && online) {
       progressEl.textContent = takenCount === DISHES.length
@@ -489,7 +530,7 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
 // Self-update: GitHub Pages lets browsers keep a copy for 10 minutes.
 // If a newer version is online, refresh the browser's copy and reload once.
 (() => {
-  const VERSION = "7";
+  const VERSION = "8";
   addEventListener("load", async () => {
     try {
       const html = await fetch(location.pathname, { cache: "reload" }).then(r => r.text());
