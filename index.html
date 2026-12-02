@@ -186,7 +186,6 @@ body {
   padding: 5px 11px; border-radius: 999px;
   background: var(--panel-line); color: var(--cream);
 }
-.who::before { content: "🕯"; font-size: .85em; }
 .dish.mine .who { background: var(--gold); color: var(--night-deep); }
 .undo {
   margin-inline-start: auto;
@@ -288,6 +287,9 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
     { id: "pasta2",     label: "פסטה אחרת (למשל לזניה)", icon: "🫕" },
     { id: "sufganiyot", label: "סופגניות",         icon: "🍩" },
     { id: "dessert",    label: "קינוח",            icon: "🍰" },
+    { id: "wine1",      label: "בקבוק יין",        icon: "🍷" },
+    { id: "wine2",      label: "בקבוק יין",        icon: "🍷" },
+    { id: "wine3",      label: "בקבוק יין",        icon: "🍷" },
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -370,7 +372,7 @@ footer { text-align: center; color: var(--muted); font-size: .9rem; }
       const data = await res.json();
       if (data.claims) claims = data.claims;
       if (data.ok) toast(isMine ? `ויתרת על ${dish.label}` : `מעולה, ${dish.label} עליך!`);
-      else if (data.error === "taken") toast(`${data.by} כבר לקח/ה את ה${dish.label}`);
+      else if (data.error === "taken") toast(`${data.by} כבר לקח/ה את המנה הזו`);
       else toast("השמירה לא הצליחה. נסו שוב.");
     } catch {
       toast("השמירה לא הצליחה. בדקו את החיבור ונסו שוב.");
