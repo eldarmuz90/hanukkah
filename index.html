@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הדלקת נרות חנוכה</title>
+<meta name="description" content="שבת 5.12 בשעה 20:00 · הסוללים 3, תל אביב · בחרו מה אתם מביאים">
+<meta property="og:title" content="הדלקת נרות חנוכה">
+<meta property="og:description" content="שבת 5.12 בשעה 20:00 · הסוללים 3, תל אביב · בחרו מה אתם מביאים">
+<meta property="og:image" content="https://eldarmuz90.github.io/hanukkah/thumb.jpg">
+<meta property="og:url" content="https://eldarmuz90.github.io/hanukkah/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%8E%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Layout: invitation card on a starry navy night — illustration band, gold title, then a grid of dish "slots" friends claim. Single dark look, like the printed invite. */
+:root {
+  --night: #0f1d4f;
+  --night-deep: #0a1438;
+  --panel: #16275f;
+  --panel-line: #2a3d7c;
+  --gold: #f6cf5a;
+  --gold-soft: #e7b94a;
+  --cream: #fbf3df;
+  --muted: #aeb8dc;
+  --mine: #3f8cff;
+  --font-display: "Secular One", "Arial Hebrew", "Noto Sans Hebrew", sans-serif;
+  --font-body: "Assistant", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--night-deep); }
+body {
+  background: var(--night-deep);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  direction: rtl;
+}
+.stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, var(--gold) 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 72%, var(--gold) 50%, transparent 51%),
+    radial-gradient(2px 2px at 78% 11%, var(--gold-soft) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 64%, var(--gold) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 40%, var(--gold-soft) 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 88%, var(--gold) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 66% 92%, var(--gold) 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 46%, var(--gold-soft) 50%, transparent 51%),
+    radial-gradient(2px 2px at 95% 35%, var(--gold) 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 8%, var(--gold) 50%, transparent 51%);
+  background-size: 420px 420px;
+  opacity: .55;
+}
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 980px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+  display: grid; gap: 36px;
+}
+
+/* ——— Invitation ——— */
+.invite { display: grid; gap: 22px; text-align: center; }
+.invite h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--gold);
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+  text-shadow: 0 0 28px rgba(246, 207, 90, .35);
+}
+.night-tag {
+  justify-self: center;
+  font-size: .9rem; letter-spacing: .04em;
+  color: var(--night-deep); background: var(--gold);
+  padding: 3px 14px; border-radius: 999px; font-weight: 700;
+}
+.art {
+  margin: 0;
+  border-radius: 18px; overflow: hidden;
+  border: 2px solid var(--gold-soft);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .5), 0 0 0 6px rgba(246, 207, 90, .08);
+}
+.art img { display: block; width: 100%; height: auto; }
+.when {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  line-height: 1.15; margin: 0;
+  color: var(--cream);
+}
+.when .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.where {
+  display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: center; align-items: center;
+  font-family: var(--font-display); color: var(--gold); font-size: clamp(1.25rem, 4vw, 1.8rem);
+}
+.where-actions { display: flex; gap: 8px; }
+.chip-btn {
+  font-family: var(--font-body); font-size: .95rem; font-weight: 600;
+  color: var(--cream); background: transparent;
+  border: 1px solid var(--panel-line); border-radius: 999px;
+  padding: 4px 14px; cursor: pointer; text-decoration: none;
+}
+.chip-btn:hover { border-color: var(--gold); color: var(--gold); }
+.countdown { color: var(--muted); margin: 0; }
+
+/* ——— Sign-up ——— */
+.signup {
+  background: var(--night);
+  border: 1px solid var(--panel-line);
+  border-radius: 20px;
+  padding: clamp(18px, 4vw, 32px);
+  display: grid; gap: 22px;
+}
+.signup-head { display: grid; gap: 6px; }
+.signup h2 {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(1.7rem, 5vw, 2.3rem); margin: 0; color: var(--gold);
+}
+.signup-head p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+/* candles progress: one candle per dish */
+.progress { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.candles { display: flex; align-items: flex-end; gap: 7px; height: 52px; }
+.candle { width: 10px; height: 30px; border-radius: 2px; background: var(--panel-line); position: relative; transition: background .3s; }
+.candle::before {
+  content: ""; position: absolute; left: 50%; bottom: 100%;
+  width: 9px; height: 15px; margin-left: -4.5px; margin-bottom: 3px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff6c9 0 25%, var(--gold) 45%, #f08a24 85%);
+  box-shadow: 0 0 12px rgba(246, 207, 90, .8);
+  opacity: 0; transform: scale(.4); transition: opacity .35s, transform .35s;
+}
+.candle.lit { background: linear-gradient(#cfe0ff, #3f6fd8); }
+.candle.lit::before { opacity: 1; transform: scale(1); animation: flicker 2.4s ease-in-out infinite; }
+@keyframes flicker { 0%,100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08, .94) rotate(2deg); } }
+.progress-text { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.name-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.name-row label { font-weight: 700; }
+#guest-name {
+  font: inherit; color: var(--cream);
+  background: var(--night-deep); border: 1px solid var(--panel-line);
+  border-radius: 10px; padding: 8px 12px; min-width: 0; width: min(280px, 100%);
+  cursor: pointer;
+}
+#guest-name:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.name-hint { color: var(--muted); font-size: .92rem; }
+
+.dishes {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+}
+.dish {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center;
+  width: 100%; min-height: 96px; text-align: right;
+  font: inherit; color: var(--cream);
+  background: var(--panel); border: 1px solid var(--panel-line);
+  border-radius: 14px; padding: 14px 16px; cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s;
+}
+.dish:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-2px); }
+.dish:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.dish:disabled { cursor: default; }
+.dish .icon { grid-row: span 2; font-size: 1.9rem; line-height: 1; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--night-deep); }
+.dish .label { font-weight: 700; font-size: 1.1rem; }
+.dish .status { font-size: .93rem; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.dish.open .status { color: var(--gold); }
+.dish.taken { background: var(--night-deep); }
+.dish.taken .label { color: var(--muted); }
+.dish.taken .status { color: var(--cream); }
+.dish.mine { border-color: var(--mine); background: color-mix(in srgb, var(--mine) 18%, var(--panel)); }
+.dish.mine .status { color: var(--cream); }
+.dish.taken .status, .dish.mine .status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.who {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-weight: 700; font-size: .92rem; line-height: 1;
+  padding: 5px 11px; border-radius: 999px;
+  background: var(--panel-line); color: var(--cream);
+}
+.who::before { content: "🕯"; font-size: .85em; }
+.dish.mine .who { background: var(--gold); color: var(--night-deep); }
+.undo {
+  margin-inline-start: auto;
+  font-size: .82rem; color: var(--muted);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.dish.mine:hover .undo { color: var(--cream); }
+.dish.busy { opacity: .6; }
+
+.notice {
+  border: 1px dashed var(--gold-soft); border-radius: 12px; padding: 12px 16px;
+  color: var(--cream); background: rgba(246, 207, 90, .06);
+}
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--gold); color: var(--night-deep); font-weight: 700;
+  padding: 10px 18px; border-radius: 999px; z-index: 5;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  max-width: calc(100% - 32px); text-align: center;
+}
+footer { text-align: center; color: var(--muted); font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) {
+  .candle.lit::before { animation: none; }
+  .dish, .candle, .candle::before { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="stars" aria-hidden="true"></div>
+<main class="wrap">
+  <section class="invite" aria-labelledby="title">
+    <h1 id="title">הדלקת נרות חנוכה</h1>
+    <span class="night-tag">נר שני של חנוכה</span>
+    <figure class="art">
+      <img src="friends.jpg" width="1672" height="804" alt="החבורה סביב החנוכייה עם סופגניות וסביבונים, ושני חברים מצטרפים בשיחת וידאו מספרד">
+    </figure>
+    <p class="when">שבת <span class="num">5.12</span> בשעה <span class="num">20:00</span></p>
+    <div class="where">
+      <span id="address">הסוללים 3, תל אביב</span>
+      <span class="where-actions">
+        <a class="chip-btn" href="https://waze.com/ul?q=%D7%94%D7%A1%D7%95%D7%9C%D7%9C%D7%99%D7%9D%203%20%D7%AA%D7%9C%20%D7%90%D7%91%D7%99%D7%91&navigate=yes" target="_blank" rel="noopener">Waze</a>
+        <button class="chip-btn" type="button" id="copy-address">העתקת כתובת</button>
+      </span>
+    </div>
+    <p class="countdown" id="countdown"></p>
+  </section>
+
+  <section class="signup" aria-labelledby="signup-title">
+    <div class="signup-head">
+      <h2 id="signup-title">מה אני מביא?</h2>
+      <p>כל אחד בוחר מנה מהרשימה. לוחצים על מנה פנויה כדי לקחת אותה, ולוחצים שוב כדי לוותר עליה. אפשר לקחת יותר ממנה אחת.</p>
+    </div>
+
+    <div class="progress" aria-live="polite">
+      <div class="candles" id="candles" aria-hidden="true"></div>
+      <span class="progress-text" id="progress-text">טוען את הרשימה…</span>
+    </div>
+
+    <div class="name-row">
+      <label for="guest-name">השם שלי:</label>
+      <select id="guest-name">
+        <option value="">בחרו את השם שלכם</option>
+        <option>אלדי</option>
+        <option>רונזה</option>
+        <option>ניר</option>
+        <option>דרור</option>
+        <option>שושי</option>
+        <option>אמיר</option>
+        <option>ניסן</option>
+        <option>נועם</option>
+      </select>
+      <span class="name-hint">יופיע ליד המנה שבחרת</span>
+    </div>
+
+    <div class="notice" id="notice" hidden></div>
+
+    <ul class="dishes" id="dishes"></ul>
+  </section>
+
+  <footer>מחכים לראות את כולם · חג אורים שמח</footer>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+  // Google Apps Script web app URL (the shared sheet)
+  const API = "__API_URL__";
+
+  const DISHES = [
+    { id: "soup",       label: "מרק",              icon: "🍲" },
+    { id: "salad1",     label: "סלט",              icon: "🥗" },
+    { id: "salad2",     label: "סלט (נוסף)",       icon: "🥒" },
+    { id: "latkes",     label: "לביבות",           icon: "🥔" },
+    { id: "sambusak",   label: "סמבוסקים",         icon: "🥟" },
+    { id: "cheese",     label: "גבינות קשות",      icon: "🧀" },
+    { id: "pasta",      label: "פסטה",             icon: "🍝" },
+    { id: "pasta2",     label: "פסטה אחרת (למשל לזניה)", icon: "🫕" },
+    { id: "sufganiyot", label: "סופגניות",         icon: "🍩" },
+    { id: "dessert",    label: "קינוח",            icon: "🍰" },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const listEl = $("dishes"), candlesEl = $("candles"), progressEl = $("progress-text");
+  const nameEl = $("guest-name"), noticeEl = $("notice"), toastEl = $("toast");
+
+  let claims = {};          // { dishId: name }
+  let ready = false, online = false, pending = null; // pending = dishId being saved
+
+  try { nameEl.value = localStorage.getItem("hanuka-name") || ""; } catch {}
+  nameEl.addEventListener("change", () => { try { localStorage.setItem("hanuka-name", nameEl.value); } catch {} render(); });
+
+  DISHES.forEach(() => { const c = document.createElement("span"); c.className = "candle"; candlesEl.appendChild(c); });
+
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { toastEl.hidden = true; }, 2800);
+  }
+  function showNotice(msg) { noticeEl.textContent = msg; noticeEl.hidden = !msg; }
+
+  function render() {
+    const me = nameEl.value;
+    listEl.textContent = "";
+    let takenCount = 0;
+    DISHES.forEach(d => {
+      const owner = claims[d.id] || "";
+      const isMine = !!owner && owner === me;
+      if (owner) takenCount++;
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.id = "dish-" + d.id;
+      btn.className = "dish " + (isMine ? "mine" : owner ? "taken" : "open") + (pending === d.id ? " busy" : "");
+      const icon = document.createElement("span"); icon.className = "icon"; icon.textContent = d.icon; icon.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span"); label.className = "label"; label.textContent = d.label;
+      const status = document.createElement("span"); status.className = "status";
+      if (!ready) status.textContent = "…";
+      else if (pending === d.id) status.textContent = "שומר…";
+      else if (owner) {
+        const who = document.createElement("span"); who.className = "who"; who.textContent = owner;
+        status.appendChild(who);
+        if (isMine) { const undo = document.createElement("span"); undo.className = "undo"; undo.textContent = "ביטול"; status.appendChild(undo); }
+      }
+      else status.textContent = online ? "פנוי · לחצו כדי לקחת" : "פנוי";
+      btn.append(icon, label, status);
+      btn.disabled = !ready || !online || pending !== null || (!!owner && !isMine);
+      btn.addEventListener("click", () => toggle(d, isMine));
+      li.appendChild(btn); listEl.appendChild(li);
+    });
+    [...candlesEl.children].forEach((c, i) => c.classList.toggle("lit", i < takenCount));
+    if (ready && online) {
+      progressEl.textContent = takenCount === DISHES.length
+        ? "כל המנות נתפסו. יהיה שולחן מלא!"
+        : `${takenCount} מתוך ${DISHES.length} מנות כבר נלקחו`;
+    }
+  }
+
+  async function load(silent) {
+    try {
+      const res = await fetch(API, { cache: "no-store" });
+      const data = await res.json();
+      if (!data.ok) throw new Error("bad");
+      if (pending === null) claims = data.claims || {};
+      online = true; showNotice("");
+    } catch {
+      if (!silent || !online) { online = false; showNotice("לא הצלחנו לטעון את הרשימה. בדקו את החיבור ורעננו את העמוד."); progressEl.textContent = ""; }
+    } finally { ready = true; render(); }
+  }
+
+  async function toggle(dish, isMine) {
+    if (pending !== null || !online) return;
+    const name = nameEl.value;
+    if (!name) { nameEl.focus(); toast("בחרו קודם את השם שלכם"); return; }
+    pending = dish.id; render();
+    try {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: isMine ? "release" : "claim", dish: dish.id, name }),
+      });
+      const data = await res.json();
+      if (data.claims) claims = data.claims;
+      if (data.ok) toast(isMine ? `ויתרת על ${dish.label}` : `מעולה, ${dish.label} עליך!`);
+      else if (data.error === "taken") toast(`${data.by} כבר לקח/ה את ה${dish.label}`);
+      else toast("השמירה לא הצליחה. נסו שוב.");
+    } catch {
+      toast("השמירה לא הצליחה. בדקו את החיבור ונסו שוב.");
+    } finally { pending = null; render(); }
+  }
+
+  function countdown() {
+    const start = new Date("2026-12-05T20:00:00+02:00");
+    const diff = start - Date.now();
+    const el = $("countdown");
+    if (diff <= 0) { el.textContent = diff > -5 * 3600e3 ? "הנרות דולקים עכשיו!" : "תודה שבאתם, חג שמח!"; return; }
+    const days = Math.floor(diff / 864e5), hours = Math.floor(diff % 864e5 / 36e5);
+    el.textContent = days > 0 ? `עוד ${days} ימים ו-${hours} שעות` : `עוד ${hours} שעות ו-${Math.floor(diff % 36e5 / 6e4)} דקות`;
+  }
+  countdown(); setInterval(countdown, 60e3);
+
+  $("copy-address").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("הסוללים 3, תל אביב"); toast("הכתובת הועתקה"); }
+    catch { const r = document.createRange(); r.selectNodeContents($("address")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("סמנו והעתיקו את הכתובת"); }
+  });
+
+  render();
+  load(false);
+  // refresh every 20s while the tab is visible, and when coming back to it
+  setInterval(() => { if (!document.hidden && pending === null) load(true); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && pending === null) load(true); });
+})();
+</script>
+</body>
+</html>
