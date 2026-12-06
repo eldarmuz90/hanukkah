@@ -217,6 +217,8 @@ body.tv{margin:0 auto;background:none;width:1280px;max-width:none;min-height:0;p
   </div>
 </section>
 
+<button id="xBtn" title="ייצוא / ייבוא שירים" style="position:fixed;left:10px;bottom:10px;z-index:50;opacity:.55;border:0;border-radius:10px;padding:6px 10px;font-size:18px;cursor:pointer">💾</button>
+<div id="xBox" hidden style="position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px"><div style="background:#1b2236;color:#fff;border-radius:16px;padding:16px;max-width:520px;width:100%;direction:rtl;font-family:inherit"><b>ייצוא / ייבוא שירים ומילים</b><p style="font-size:14px;opacity:.8;margin:6px 0">ייצוא: מעתיק את כל השירים, המילים והתווים. ייבוא: הדבק קוד שיוצא מגרסה אחרת ולחץ ״ייבא״ (מחליף את הרשימה הנוכחית).</p><textarea id="xTxt" style="width:100%;height:120px;direction:ltr;font-size:12px"></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="xExp">📤 ייצא והעתק</button><button id="xImp">📥 ייבא</button><button id="xClose">סגור</button></div><p id="xMsg" style="font-size:14px;margin:6px 0 0"></p></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let songs=[["שיר לשלום","שמש"],["אור עולה בבוקר",""],["נר על החלון",""],["ים של דמעות",""],["הללויה","עולם"]].map(([n,h])=>({n,h,m:[]}));
@@ -467,6 +469,14 @@ $("fxClose").onclick=closeDraw;
 $("fxGo").onclick=closeDraw;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fx").hidden)closeDraw()});
 $("begin").onclick=()=>{audio();applyNames();$("start").hidden=true;document.querySelector("header").hidden=false;tab(true)};
+
+(()=>{const $=i=>document.getElementById(i),KEY="sgg";
+$("xBox").hidden=true;
+$("xBtn").onclick=()=>{$("xBox").hidden=false};$("xClose").onclick=()=>{$("xBox").hidden=true};
+$("xExp").onclick=async()=>{const t=localStorage.getItem(KEY)||JSON.stringify(songs);$("xTxt").value=t;$("xTxt").select();
+ try{await navigator.clipboard.writeText(t);$("xMsg").textContent="הועתק ✓ (אפשר גם להעתיק ידנית מהתיבה)"}catch(e){document.execCommand&&document.execCommand("copy");$("xMsg").textContent="העתק ידנית מהתיבה"}};
+$("xImp").onclick=()=>{try{const d=JSON.parse($("xTxt").value);if(!valid(d))throw 0;localStorage.setItem(KEY,JSON.stringify(d));
+ ["kayitz","halev","batch3","batch4","or","batch6","hasheket","words3","words10","uniq","melech"].forEach(k=>localStorage.setItem(KEY+"-"+k,"1"));$("xMsg").textContent="יובא ✓ טוען מחדש...";setTimeout(()=>location.reload(),500)}catch(e){$("xMsg").textContent="הקוד לא תקין"}};})();
 </script>
 </body>
 </html>
