@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>לא נפסיק לשיר</title>
+<style>
+:root{--bg:#0b0f19;--card:#131b2e;--ink:#f8fafc;--mute:#94a3b8;--a:#fbbf24;--t0:#06b6d4;--t1:#ec4899}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:960px;padding:14px;background:radial-gradient(circle at 10% 0,#06b6d422,transparent 40%),radial-gradient(circle at 90% 10%,#ec489922,transparent 40%),var(--bg);min-height:100vh;color:var(--ink);font-family:system-ui,Arial,sans-serif}
+h1{text-align:center;color:var(--a);margin:4px 0 12px;font-size:32px}
+.card{background:var(--card);border:1px solid #ffffff14;border-radius:20px;padding:14px;margin-bottom:12px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 14px;background:#26324f;color:#fff;cursor:pointer}
+button.main{background:var(--a);color:#111}
+button.ok{background:#10b981;color:#04231a}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:10px}
+input,select,textarea{font:inherit;border-radius:10px;border:0;padding:9px;width:100%;background:#fff;color:#222}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{text-align:center;border:2px solid transparent}
+.team input{text-align:center;background:transparent;color:#fff;font-weight:800}
+.team.on:nth-child(1){border-color:var(--t0);box-shadow:0 0 26px #06b6d466}
+.team.on:nth-child(2){border-color:var(--t1);box-shadow:0 0 26px #ec489966}
+.score{font-size:48px;font-weight:900}.team:nth-child(1) .score{color:var(--t0)}.team:nth-child(2) .score{color:var(--t1)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.slot{border:2px dashed #94a3b833;border-radius:14px;min-height:76px;display:flex;align-items:center;justify-content:center;text-align:center;color:#64748b;font-weight:800;overflow-wrap:anywhere;padding:4px}
+.slot.open{border:2px solid #fbbf2488;background:#0f172a;color:#fff;font-size:22px}
+@media(max-width:520px){.grid{gap:5px}.slot.open{font-size:16px}}
+.big{font-size:30px;font-weight:900;text-align:center;margin:10px 0 0;color:var(--a)}
+.mute{color:var(--mute);text-align:center;font-size:14px;margin:8px 0 0}
+.piano{direction:ltr;overflow-x:auto;padding-bottom:6px}
+.keys{position:relative;display:flex;width:630px;height:150px;margin:10px auto 0}
+.k{width:45px;height:150px;background:#fff;color:#555;border:1px solid #999;border-radius:0 0 6px 6px;padding:0;display:flex;align-items:flex-end;justify-content:center;font-size:11px;touch-action:manipulation}
+.k.bl{position:absolute;width:28px;height:92px;background:#111;z-index:2}
+.k:active{background:var(--a)}
+[hidden]{display:none!important}
+/* game screen */
+header{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:28px;margin:2px 0 0}
+.tabs{display:flex;gap:4px;background:#131b2e;border-radius:14px;padding:4px}
+.tabs button{padding:7px 16px;font-size:14px;background:transparent;color:var(--mute)}
+.tabs button.main{background:var(--a);color:#111}
+#play .team{padding:10px 8px}
+#play .team input{padding:0;font-size:16px}
+.line{display:flex;justify-content:center;align-items:center;gap:12px;direction:ltr}
+.line button{width:34px;height:34px;padding:0;border-radius:50%;font-size:18px;color:var(--mute)}
+.score{font-size:42px;line-height:1.15;min-width:1.4em}
+.nav{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
+.nav button{padding:6px 12px;font-size:14px;background:transparent;border:1px solid #ffffff1f}
+#turn{font-size:26px;margin-top:12px;line-height:1.25}
+#turn span{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;color:var(--ink);background:#ffffff14;border-radius:99px;padding:3px 12px}
+#play .mute{margin:14px 0 6px;font-weight:700}
+#words{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0}
+#words .slot{min-height:46px;min-width:52px;padding:6px 14px;white-space:nowrap}
+#words .slot.open{font-size:21px}
+#words .slot.cur{border-color:var(--a);background:var(--a);color:#111}
+#pills{gap:6px;margin:0}
+#pills .slot{min-height:44px;font-size:15px}
+#pills .slot.open{font-size:16px;color:var(--a)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.actions .wide{grid-column:1/-1;font-size:18px;padding:14px}
+#reset{background:transparent;color:var(--mute);font-weight:400;font-size:14px}
+#answer:empty{display:none}
+.stuck{font-size:17px;padding:14px 6px;border:2px solid var(--t0)}#stuck1{border-color:var(--t1)}
+#undo2{background:transparent;color:var(--mute);font-weight:400;font-size:14px;padding:4px}
+.timer{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ring{--p:100%;--c:#22d3ee;width:170px;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(closest-side,#0b0f19 83%,transparent 84%),conic-gradient(var(--c) var(--p),#ffffff1a 0);box-shadow:0 0 0 6px #0b0f19,0 0 0 8px #ffffff24}
+#clock{font-size:68px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:var(--c)}
+.ring small{color:var(--mute);font-weight:700}
+.ring.low{--c:#f87171}.ring.done{animation:pulse .6s ease-in-out 5}
+@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 34px 10px #f87171aa}}
+.tbtns{display:grid;grid-template-columns:2fr 1fr;gap:8px;width:100%}
+.stuck{font-size:17px;padding:14px 6px;border:2px solid var(--t0)}#stuck1{border-color:var(--t1)}
+#undo2{background:transparent;color:var(--mute);font-weight:400;font-size:14px;padding:4px}
+#start{min-height:calc(100vh - 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#start h1{margin:0;font-size:clamp(32px,7vmin,76px)}
+.hero{display:block;width:auto;height:auto;max-width:100%;max-height:max(160px,calc(100vh - 340px));border-radius:18px;border:2px solid #fbbf2466}
+#begin{font-size:clamp(22px,3.5vmin,36px);padding:14px 56px;border-radius:99px}
+body:has(#start:not([hidden])){max-width:1280px}
+/* TV: the whole game on one landscape screen */
+html{background:#0b0f19}
+body.tv{margin:0 auto;background:none;width:1280px;max-width:none;min-height:0;padding:8px 16px}
+.tv header{flex-direction:row;justify-content:space-between;margin-bottom:8px}
+.tv h1{margin:0;font-size:26px}
+.tv #play{display:grid;grid-template-columns:1fr 300px;grid-template-areas:"card teams" "card timer" "card reset";grid-template-rows:1fr auto auto;column-gap:14px}
+.tv #play>.card{grid-area:card;margin:0;display:flex;flex-direction:column;justify-content:center}
+.tv .teams{grid-area:teams;grid-template-columns:1fr;grid-auto-rows:1fr}.tv .team{margin:0;display:flex;flex-direction:column;justify-content:center}
+.tv #play .team input{font-size:24px}.tv .score{font-size:52px}
+.tv #play>.row{grid-area:reset;align-self:start;margin-top:4px}
+.tv #turn{font-size:32px;margin-top:8px}
+.tv #turn br{display:none}.tv #turn span{margin:0 10px;vertical-align:middle}
+.tv #words{min-height:112px;align-content:center}
+.tv #words .slot.open{font-size:28px}
+.tv #pills .slot{min-height:52px}.tv #pills .slot.open{font-size:22px}
+.tv #answer{font-size:36px}
+.tv .actions{grid-template-columns:1fr 1fr}
+.tv #play>#timer{grid-area:timer;margin:10px 0 0}
+.tv .actions button{padding-inline:4px}
+#yt{align-self:center;display:block;width:max-content;margin:8px auto 0;padding:8px 18px;border-radius:99px;background:#dc2626;color:#fff;font-weight:700;text-decoration:none}
+#drawn{display:flex;gap:14px;align-items:center;justify-content:center;text-align:center}
+#drawn[hidden]{display:none}
+#drawn>div{display:flex;flex-direction:column;gap:2px;border:2px solid var(--t0);border-radius:14px;padding:6px 18px;font-size:clamp(17px,2.8vmin,28px)}
+#drawn>div:last-child{border-color:var(--t1)}#drawn i{color:var(--mute)}
+.members{font-size:14px;color:var(--mute)}.members:empty{display:none}.tv .members{font-size:19px}
+#fx{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;gap:2vh;padding:2vh 3vw;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2a2350,#0b0f1a 70%)}
+#fx[hidden]{display:none}
+#fx h2{margin:0;color:#fbbf24;font-size:clamp(28px,7vmin,72px);text-align:center}
+#fxClose{position:absolute;top:10px;left:10px;z-index:2}
+#orbit{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#orbit span{font-size:12vmin;transition:opacity .4s}
+#fx.done #orbit span{opacity:0}
+#fxTeams{display:grid;grid-template-columns:1fr 1fr;gap:3vw;width:min(100%,1100px)}
+#fxTeams>div{display:flex;flex-direction:column;align-items:center;gap:1.2vh;padding:1.5vh;border:3px solid var(--t0);border-radius:22px;transition:box-shadow .5s}
+#fxTeams>div:last-child{border-color:var(--t1)}
+#fxTeams b{font-size:clamp(22px,5vmin,48px)}
+#fx.done #fxTeams>div{box-shadow:0 0 45px #06b6d499}#fx.done #fxTeams>div:last-child{box-shadow:0 0 45px #ec489999}
+.fxslot{height:var(--sh,clamp(40px,8.5vmin,86px));width:90%;border:2px dashed #ffffff26;border-radius:99px}
+.fxchip{position:absolute;left:0;top:0;white-space:nowrap;font-weight:900;font-size:var(--cf,clamp(22px,5.5vmin,56px));line-height:1.3;padding:0 .7em;border-radius:99px;background:#fbbf24;color:#111;box-shadow:0 6px 24px #0008}
+.fxchip.t0{background:var(--t0)}.fxchip.t1{background:var(--t1);color:#fff}
+.confetti{position:absolute;top:-20px;width:10px;height:16px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+#fxBtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;min-height:56px;visibility:hidden}
+#fx.done #fxBtns{visibility:visible}
+.hero.swap{animation:heroIn .9s ease-out}
+@keyframes heroIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+.drawrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* only what was already revealed is shown; the current word takes the stage */
+#words .slot:not(.open),#pills .slot:not(.open){display:none}
+#words,.tv #words{min-height:170px;align-content:center;margin:8px 0}
+#words .slot.cur,.tv #words .slot.cur{order:-1;flex-basis:100%;min-height:130px;font-size:clamp(56px,17vw,90px);line-height:1.15;white-space:normal;border-radius:24px}
+.tv #words{min-height:250px}
+.tv #words .slot.cur{min-height:190px;font-size:140px}
+#pills{min-height:52px;display:flex;flex-wrap:wrap;justify-content:center}
+#pills .slot{min-width:60px;padding:4px 10px}
+.banner{font-size:clamp(48px,12vmin,110px);letter-spacing:.15em;text-align:center;line-height:1.1}
+.setup{display:flex;flex-direction:column;gap:10px;width:min(100%,560px)}
+.setup label{font-weight:700}
+.setup textarea,.setup input{width:100%;box-sizing:border-box;background:#0f172a;color:#fff;border:2px solid #94a3b844;border-radius:12px;padding:10px 12px;font:inherit;font-size:18px}
+.setup textarea{resize:vertical;min-height:110px}
+.tn{display:flex;gap:8px;align-items:center}.tn i{color:var(--mute)}
+.tn input{text-align:center;font-weight:800}#tn0{border-color:var(--t0)}#tn1{border-color:var(--t1)}
+#drawn>div{max-width:min(44vw,320px)}#drawn span{font-size:.8em;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<section id="start">
+  <h1>🎵 לא נפסיק לשיר</h1>
+  <div class="banner" aria-hidden="true">🎹 🎤 🎶</div>
+  <div class="card setup">
+    <label for="names">המשתתפים (שם בכל שורה, או מופרדים בפסיק)</label>
+    <textarea id="names" rows="5" placeholder="דנה&#10;יוסי&#10;מיכל&#10;אורי"></textarea>
+    <div class="tn"><input id="tn0" value="קבוצה א" aria-label="שם קבוצה 1"><i>מול</i><input id="tn1" value="קבוצה ב" aria-label="שם קבוצה 2"></div>
+    <input id="apart" placeholder="לא באותה קבוצה (אופציונלי): שם, שם" aria-label="שני משתתפים שלא יהיו באותה קבוצה">
+    <div id="cnt" class="mute" role="status"></div>
+  </div>
+  <div id="drawn" hidden><div><b id="dn0"></b><span id="d0"></span></div><i>מול</i><div><b id="dn1"></b><span id="d1"></span></div></div>
+  <div class="drawrow"><button id="draw">🎲 הגרל קבוצות</button><button id="clearTeams" hidden>↺ אפס קבוצות</button></div>
+  <button class="main" id="begin">▶ התחל</button>
+</section>
+<div id="fx" hidden role="dialog" aria-label="הגרלת קבוצות">
+  <button id="fxClose" aria-label="סגירה">✕</button>
+  <h2 id="fxTitle"></h2>
+  <div id="orbit"><span>🎲</span></div>
+  <div id="fxTeams"></div>
+  <div id="fxBtns"><button class="main" id="fxGo">▶ המשך</button></div>
+</div>
+<header hidden><h1>🎵 לא נפסיק לשיר</h1>
+<nav class="tabs"><button id="home">🏠 כניסה</button><button id="tPlay">משחק</button><button id="tEdit">הכנה (למנחה)</button></nav></header>
+
+<section id="play" hidden>
+  <div class="teams">
+    <div class="card team"><input value="היוונים" aria-label="שם קבוצה 1"><div class="members" id="m0"></div><div class="line"><button data-t="0" data-d="-1" aria-label="הורדת נקודה">−</button><div class="score" id="s0">0</div><button data-t="0" data-d="1" aria-label="הוספת נקודה">+</button></div></div>
+    <div class="card team"><input value="המכבים" aria-label="שם קבוצה 2"><div class="members" id="m1"></div><div class="line"><button data-t="1" data-d="-1" aria-label="הורדת נקודה">−</button><div class="score" id="s1">0</div><button data-t="1" data-d="1" aria-label="הוספת נקודה">+</button></div></div>
+  </div>
+  <div class="card">
+    <div class="nav"><button id="prev">→ הקודם</button><span id="round"></span><button id="next">הבא ←</button></div>
+    <div class="big" id="turn" aria-live="polite"></div>
+    <div class="grid" id="words" aria-label="מילים"></div>
+    <div class="grid" id="pills" aria-label="תווים"></div>
+    <div class="big" id="answer"></div>
+    <a id="yt" target="_blank" rel="noopener" hidden></a>
+    <div class="actions">
+      <button class="stuck" id="stuck0"></button><button class="stuck" id="stuck1"></button>
+      <button class="main wide" id="hear">▶ נגן שוב</button>
+      <button class="ok wide" id="right">✅ ניחשו נכון</button>
+      <button id="pass"></button><button id="reveal">👁 חשוף תשובה</button>
+      <button class="wide" id="undo2">↩ טעות, חזרה לקרב</button>
+    </div>
+  </div>
+  <div class="card timer" id="timer">
+    <div class="ring" id="ring"><div id="clock" role="timer" aria-label="טיימר">10</div><small>שניות</small></div>
+    <div class="tbtns"><button class="main" id="tGo">▶ התחל</button><button id="tZero">↺ אפס</button></div>
+  </div>
+  <div class="row"><button id="reset">איפוס משחק</button></div>
+</section>
+
+<section id="edit" hidden>
+  <div class="card">
+    <select id="song" aria-label="בחירת שיר"></select>
+    <div class="row"><button id="up">⬆ הזז למעלה</button><button id="down">⬇ הזז למטה</button></div>
+    <p class="mute">שם השיר</p><input id="name">
+    <p class="mute">10 מילות רמז לפי סדר החשיפה (מופרדות בפסיק)</p><input id="hint" placeholder="מילה, מילה, מילה"><p id="dups" role="status" style="color:#f87171;margin:6px 0 0"></p>
+    <p class="mute">קישור יוטיוב (קריוקי / שיר מלא)</p><input id="link" type="url" dir="ltr" placeholder="https://youtu.be/...">
+  </div>
+  <div class="card">
+    <p class="mute">נגנו את פתיחת השיר (מומלץ 10 תווים). הקצב נשמר.</p>
+    <div class="piano"><div class="keys" id="keys"></div></div>
+    <div class="big" id="notes" dir="ltr" style="font-size:20px"></div>
+    <div class="row"><button class="main" id="test">▶ בדיקה</button><button id="undo">מחק תו</button><button id="clear">נקה הכל</button><button id="add">+ שיר חדש</button><button id="del">🗑 הסר שיר</button></div>
+  </div>
+  <div class="card">
+    <p class="mute">גיבוי / העברה למכשיר אחר</p>
+    <textarea id="code" rows="3" dir="ltr"></textarea>
+    <div class="row"><button id="exp">צור קוד גיבוי</button><button id="imp">טען מהקוד</button></div>
+    <div class="mute" id="msg"></div>
+  </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let songs=[["שיר לשלום","שמש"],["אור עולה בבוקר",""],["נר על החלון",""],["ים של דמעות",""],["הללויה","עולם"]].map(([n,h])=>({n,h,m:[]}));
+const valid=a=>Array.isArray(a)&&a.length&&a.every(s=>s&&typeof s.n==="string"&&typeof s.h==="string"&&Array.isArray(s.m));
+try{const d=JSON.parse(localStorage.getItem("sgg"));if(valid(d))songs=d}catch(e){}
+const hal=songs.find(s=>s.n==="הללויה");
+if(hal&&!hal.m.length)hal.m=[[69,.5],[72,.55],[74,.55],[72,1.1],[74,2.2],[65,.55],[69,.28]];
+if(hal&&["","עולם"].includes(hal.h.trim()))hal.h="תודה, בודדה, נפלא, כולם, עולם";
+const save=()=>{try{localStorage.setItem("sgg",JSON.stringify(songs))}catch(e){}};
+try{if(!localStorage.getItem("sgg-kayitz")){
+  if(!songs.some(s=>s.n==="זה היה בסוף הקיץ"))songs.push({n:"זה היה בסוף הקיץ",h:"",m:[74,72,74,72,70,72,70,67].map(p=>[p,.28])});
+  save();localStorage.setItem("sgg-kayitz","1")}}catch(e){}
+function extend(name,start,more){const s=songs.find(s=>s.n===name);
+  if(s&&s.m.map(x=>x[0]).join()===start){s.m.push(...more);save()}}
+extend("הללויה","69,72,74,72,74,65,69",[[74,2.2],[77,.55],[76,.55]]);
+extend("זה היה בסוף הקיץ","74,72,74,72,70,72,70,67",[[74,1.8],[72,.28]]);
+try{if(!localStorage.getItem("sgg-halev")){
+  if(!songs.some(s=>s.n==="הלב"))songs.push({n:"הלב",h:"",m:[[67,.28],[67,.28],[67,.28],[72,.28],[72,.28],[72,.28],[72,.84],[72,.28],[71,.28],[71,.28]]});
+  save();localStorage.setItem("sgg-halev","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-batch3")){
+  const T=(a,g)=>a.map((p,i)=>[p,g[i]]);
+  const add=(n,m)=>{const x=songs.find(s=>s.n===n);if(!x)songs.push({n,h:"",m});else if(!x.m.length)x.m=m};
+  add("זה הכל בשבילך",T([69,69,72,67,69,65,69,67,69,67],[.3,.3,.3,.6,.3,.3,1.8,.3,.3,.3]));
+  add("נר על החלון",T([62,64,65,64,67,65,64,62,62,64],[.2,.17,.17,.34,.17,.5,.34,.34,.8,.17]));
+  add("בגלל הרוח",T([63,63,65,67,68,67,67,68,70,72],[.5,.45,.65,.22,.45,.22,1.8,.45,.65,.22]));
+  const words={"זה הכל בשבילך":"ניסים, ארמון, הברווזים, האביר, קישוט",
+    "בגלל הרוח":"גזירה, בירח, חלומי, ננצח, בנשמתי",
+    "זה היה בסוף הקיץ":"אופניים, הראווה, גלידה, הפוך, האוהבים",
+    "הלב":"סתווי, לישון, סערה, בחלון, דמעות"};
+  songs.forEach(s=>{if(words[s.n]&&!s.h.trim())s.h=words[s.n]});
+  save();localStorage.setItem("sgg-batch3","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-batch4")){
+  [["ים של דמעות","השעון, הכיסא, תפילה, הסתיו, הדממה",[64,65,62,69,70,67,62,65,69,67],[.35,.35,.35,1.4,.35,.35,1.75,.35,1.4,.35]],
+   ["עודני ילד","חידה, תשובה, ההורים, התכלת, עננים",[72,74,76,76,76,76,72,76,74,72],[.28,.28,.28,.56,.28,.28,.56,.28,.56,1.4]],
+   ["אשליות","הנמלים, במרומים, רומא, מיליונר, קזנובה",[69,74,74,74,72,69,74,72,72,70],[.25,.25,1,.25,.25,.25,.25,.25,1.5,.25]]
+  ].forEach(([n,h,p,g])=>{const m=p.map((v,i)=>[v,g[i]]);let x=songs.find(s=>s.n===n);
+    if(!x)songs.push(x={n,h:"",m:[]});if(!x.m.length)x.m=m;if(!x.h.trim())x.h=h});
+  save();localStorage.setItem("sgg-batch4","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-or")){
+  const n="אור עולה בבוקר",h="קמה, שתיל, מעוננים, אגם, שמש";
+  const m=[[65,.35],[69,1],[69,.2],[69,.2],[69,.2],[67,.4],[67,1.2],[70,1],[70,.2],[70,.2]];
+  let x=songs.find(s=>s.n===n);if(!x)songs.push(x={n,h:"",m:[]});if(!x.m.length)x.m=m;if(!x.h.trim())x.h=h;
+  save();localStorage.setItem("sgg-or","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-batch6")){
+  [["אינך יכולה","כתף, פנאי, צמתך, גשם, שלכת",[57,66,66,64,66,66,64,66,69,67],[.28,.28,.55,.28,.28,1.65,.28,.28,.28,.55]],
+   ["עץ ירוק מפלסטיק","תער, המולדת, השוקקת, בלעדי, פרחים",[],[]],
+   ["לאן שלא תלכי","התהום, מתארך, לפעום, כוחות, לחלום",[63,63,63,63,66,66,63,61,61,61],[.18,.18,.18,.18,.18,.18,.18,1.75,.18,.18]]
+  ].forEach(([n,h,p,g])=>{const m=p.map((v,i)=>[v,g[i]]);let x=songs.find(s=>s.n===n);
+    if(!x)songs.push(x={n,h:"",m:[]});if(!x.m.length)x.m=m;if(!x.h.trim())x.h=h});
+  save();localStorage.setItem("sgg-batch6","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-hasheket")){
+  const n="השקט שנשאר",h="ההגיון, חומקת, רועדת, חודר, המשחק",g=[.19,.19,.19,.19,.19,.19,.38,.38,.38,1.1];
+  const m=[64,64,64,64,64,66,67,74,71,67].map((v,i)=>[v,g[i]]);
+  let x=songs.find(s=>s.n===n);if(!x)songs.push(x={n,h:"",m:[]});if(!x.m.length)x.m=m;if(!x.h.trim())x.h=h;
+  save();localStorage.setItem("sgg-hasheket","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-words3")){
+  const W={"שיר לשלום": "פרחים, בוקר, אהבה, יום, שמש", "אור עולה בבוקר": "אגם, קמה, שמש, בוקר, אור", "נר על החלון": "שלג, ים, רוח, דמעות, לב", "ים של דמעות": "מכתב, שעון, אביב, תפילה, עולם", "הללויה": "תודה, מילה, יד, כולם, עולם", "זה היה בסוף הקיץ": "אופניים, גלידה, קפה, שמש, אהבה", "הלב": "סערה, כוכבים, דמעות, אהבה, גשם", "זה הכל בשבילך": "אביר, ברווזים, ארמון, ניסים, בשבילך", "בגלל הרוח": "ננצח, ירח, חלום, כוח, נשמה", "עודני ילד": "תשובה, מחר, ים, בית, שיר", "אשליות": "מיליונר, מכונית, עננים, חלומות, אהבה", "אינך יכולה": "כתף, נשיקה, שלכת, גשם, ילדה", "עץ ירוק מפלסטיק": "מולדת, בלעדי, פרחים, עץ, ירוק", "לאן שלא תלכי": "חלום, לילה, לב, אהבה, עולם", "השקט שנשאר": "משחק, מקום, מבט, זמן, לילה"};
+  songs.forEach(s=>{if(W[s.n])s.h=W[s.n]});save();localStorage.setItem("sgg-words3","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-words10")){
+  const X={"שיר לשלום": "שחר, דרך, לילה, עפר, תפילה", "אור עולה בבוקר": "שתיל, אדמה, שדות, ערב, עיניים", "נר על החלון": "סף, גוף, שקט, דרך, חדר", "ים של דמעות": "סתיו, זיכרונות, קול, עיניים, לב", "הללויה": "אתמול, מחר, נפלא, שיר, יום", "זה היה בסוף הקיץ": "אוויר, חיוך, נשיקה, עיניים, ים", "הלב": "לישון, חיוך, בוקר, חלון, לילה", "זה הכל בשבילך": "שקיעה, מלון, עבודה, כוכבים, ילד", "בגלל הרוח": "אשכח, בשורה, אשנה, יום, רוח", "עודני ילד": "דשא, חול, הר, ארץ, מולדת", "אשליות": "נערה, צהריים, עיר, אדם, שלום", "אינך יכולה": "לחי, לבכות, דלת, חוץ, בית", "עץ ירוק מפלסטיק": "תער, בגדים, כאב, לילות, שיר", "לאן שלא תלכי": "כוחות, עצב, גוף, אנשים, דרך", "השקט שנשאר": "נשימה, גוף, רגע, אור, יום"};
+  songs.forEach(s=>{if(!X[s.n])return;const cur=s.h.split(/[,،;\n]/.test(s.h)?/[,،;\n]+/:/\s+/).map(w=>w.trim()).filter(Boolean);
+    const add=X[s.n].split(", ").filter(w=>!cur.includes(w)).slice(0,Math.max(0,10-cur.length));s.h=[...add,...cur].join(", ")});
+  save();localStorage.setItem("sgg-words10","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-uniq")){
+  const U={"שיר לשלום": "שחר, עפר, בור, כוונות, צעקה, מלחמות, תקווה, פרחים, שמש, שלום", "אור עולה בבוקר": "שתיל, קמה, אגם, אדמה, שדות, זריחה, מים, ערב, בוקר, אור", "נר על החלון": "סף, מחול, נשמות, חלב, טיפות, שלג, סימן, חדר, נר, חלון", "ים של דמעות": "סתיו, זיכרונות, דממה, כיסא, קיר, שעון, מכתב, אביב, קול, דמעות", "הללויה": "ענבלים, אתמול, מחר, נפלא, תודה, מילה, צלילים, יד, כולם, עולם", "זה היה בסוף הקיץ": "אופניים, גלידה, קולנוע, קפה, אוויר, חולצה, חיוך, נשיקה, קיץ, ים", "הלב": "סערה, מחשבות, דופק, לישון, נורא, לבד, כוכבים, גשם, אהבה, לב", "זה הכל בשבילך": "אביר, ברווזים, ארמון, ניסים, שקיעה, מלון, כסף, עבודה, קישוט, בשבילך", "בגלל הרוח": "גזירה, בשורה, אשנה, אשכח, ננצח, ירח, אצרח, צדקתי, כוח, רוח", "עודני ילד": "חידה, תכלת, תשובה, שאלה, הורים, קטנים, עננים, שמיים, גדולים, ילד", "אשליות": "מיליונר, צהריים, נערה, מכונית, נמלים, פריז, רומא, עיר, אדום, חלומות", "אינך יכולה": "שלכת, לחי, כתף, פנאי, לבכות, דלת, ללכת, צמה, חוץ, בית", "עץ ירוק מפלסטיק": "תער, פלסטיק, בגדים, כאב, מולדת, שנים, שמחה, ירוק, עץ, שיר", "לאן שלא תלכי": "תהום, מושלם, עצב, גבול, אנשים, גוף, לפעום, לגדול, דרך, היום", "השקט שנשאר": "אפילה, נצח, נשימה, דקה, משחק, מבט, מקום, זמן, שקט, לילה"};
+  songs.forEach(s=>{if(U[s.n])s.h=U[s.n]});save();localStorage.setItem("sgg-uniq","1")}}catch(e){}
+try{if(!localStorage.getItem("sgg-melech")){
+  const n={n:"מלך העולם",h:"ראש, כחול, אמא, קר, מיטה, גברים, חיות, הרים, זול, מלך",
+    m:[[64,.55],[67,.55],[71,.55],[66,.37],[64,.18],[67,.55],[64,.55],[59,.55],[58,.55],[66,1.4]]};
+  const i=songs.findIndex(x=>x.n==="בגלל הרוח");
+  if(!songs.some(x=>x.n===n.n))i<0?songs.push(n):songs.splice(i,1,n);else if(i>=0)songs.splice(i,1);
+  save();localStorage.setItem("sgg-melech","1")}}catch(e){}
+const YT={"מלך העולם":["xTTCD0U_HJg"],"שיר לשלום":["d4JyiXsta10"],"אור עולה בבוקר":["nW_vVpXiBqU",1],"נר על החלון":["-XyOmgm4Gjs"],"ים של דמעות":["gjcOGe_o4fw",1],
+  "הללויה":["JcHSKiLy9nk",1],"זה היה בסוף הקיץ":["9VkU0vRNQEA",1],"הלב":["T5umnAkoxeo"],"זה הכל בשבילך":["F5uF60ozHSA",1],"בגלל הרוח":["XUwf6Q19WiE",1],"עודני ילד":["vNZIs-U2z2s",1],"אשליות":["LYqXs-UrRJ4"],
+  "אינך יכולה":["rSxRBkWcVOw",1],"עץ ירוק מפלסטיק":["8TvA-TIXkmc"],"לאן שלא תלכי":["BAJpTlFRrbM",1],"השקט שנשאר":["s3CVUy56hh4",1]};
+const defLink=s=>YT[s.n]?"https://www.youtube.com/watch?v="+YT[s.n][0]:"";
+const linkOf=s=>(typeof s.y==="string"?s.y:defLink(s)).trim();
+let ctx,voices=[];
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx}
+function tone(midi,at){const c=audio(),f=440*2**((midi-69)/12);
+  [[1,.35],[2,.12],[3,.05]].forEach(([h,v])=>{const o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=f*h;
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.01);g.gain.exponentialRampToValueAtTime(.001,at+1.1);
+  o.connect(g).connect(c.destination);o.start(at);o.stop(at+1.15);voices.push(o)})}
+function playNotes(m){const c=audio();voices.forEach(o=>{try{o.stop()}catch(e){}});voices=[];let t=c.currentTime+.05;
+  m.forEach(([p,gap],i)=>{if(i)t+=gap;tone(p,t)})}
+const N=["דו","דו#","רה","רה#","מי","פה","פה#","סול","סול#","לה","לה#","סי"];
+let cur=0,last=0;
+function list(){$("song").replaceChildren(...songs.map((s,i)=>new Option((i+1)+". "+(s.m.length>=2?"✅ ":"⬜ ")+s.n,i)));$("song").value=cur;$("up").disabled=cur===0;$("down").disabled=cur===songs.length-1}
+// words of the current song that also appear in another song (ignores a leading ה and plural endings)
+function dupCheck(){const split=h=>h.split(/[,،;\n]+/.test(h)?/[,،;\n]+/:/\s+/).map(w=>w.trim()).filter(Boolean);
+  const key=w=>w.replace(/^ה(?=.{3})/,"").replace(/(?<=..)(ים|ות)$/,"").replace(/[ךםןףץ]/g,c=>"כמנפצ"["ךםןףץ".indexOf(c)]);
+  const out=split(songs[cur].h).flatMap(w=>{const o=songs.filter((x,i)=>i!==cur&&split(x.h).some(v=>key(v)===key(w))).map(x=>x.n);return o.length?[`${w} (${o.join(", ")})`]:[]});
+  $("dups").textContent=out.length?"⚠️ מילים שחוזרות בשיר אחר: "+out.join(" · "):""}
+function show(){const s=songs[cur];list();dupCheck();$("name").value=s.n;$("hint").value=s.h;$("link").value=linkOf(s);$("notes").textContent=s.m.map(x=>N[x[0]%12]).join(" · ")}
+let white=0;
+for(let p=60;p<84;p++){const b=document.createElement("button"),bl=N[p%12].includes("#");b.className="k"+(bl?" bl":"");
+  if(bl)b.style.left=(white*45-14)+"px";else{b.textContent=N[p%12];white++}
+  b.setAttribute("aria-label",N[p%12]);
+  b.onclick=()=>{const now=performance.now(),s=songs[cur];tone(p,audio().currentTime);
+    const gap=s.m.length&&last?Math.min(1.2,Math.max(.15,(now-last)/1000)):.5;last=now;s.m.push([p,gap]);save();show()};
+  $("keys").append(b)}
+$("song").onchange=e=>{disarm();cur=+e.target.value;last=0;show()};
+function move(d){const j=cur+d;if(j<0||j>=songs.length)return;disarm();
+  const playing=live()?now():null;
+  [songs[cur],songs[j]]=[songs[j],songs[cur]];cur=j;last=0;save();show();
+  if(order.length){order=songs.map((s,i)=>i).filter(i=>songs[i].m.length>=2);
+    if(playing&&live()&&now()!==playing){stage=1;heard=0;guesser=null;revealed=awarded=false;$("answer").textContent="";$("yt").hidden=true}}}
+$("up").onclick=()=>move(-1);$("down").onclick=()=>move(1);
+$("name").onchange=e=>{songs[cur].n=e.target.value;save();list()};
+$("link").oninput=e=>{songs[cur].y=e.target.value;save()};
+$("hint").oninput=e=>{songs[cur].h=e.target.value;save();dupCheck()};
+$("test").onclick=()=>{const m=songs[cur].m;playNotes(m);$("test").textContent=m.length?"🔊 מנגן "+m.length+" תווים":"אין תווים לשיר הזה";setTimeout(()=>$("test").textContent="▶ בדיקה",2500)};
+$("undo").onclick=()=>{songs[cur].m.pop();last=0;save();show()};
+$("clear").onclick=()=>{songs[cur].m=[];last=0;save();show()};
+$("add").onclick=()=>{songs.push({n:"שיר חדש",h:"",m:[]});cur=songs.length-1;save();show()};
+let delArmed;
+function disarm(){clearTimeout(delArmed);delArmed=0;$("del").textContent="🗑 הסר שיר"}
+$("del").onclick=()=>{if(songs.length<2){$("msg").textContent="";$("del").textContent="חייב להישאר שיר אחד";setTimeout(disarm,2500);return}
+  if(!delArmed){$("del").textContent="ללחוץ שוב להסרת \""+songs[cur].n+"\"";delArmed=setTimeout(disarm,4000);return}
+  disarm();songs.splice(cur,1);cur=Math.min(cur,songs.length-1);order=[];idx=0;last=0;save();show()};
+$("exp").onclick=()=>{$("code").value=JSON.stringify(songs);$("code").select();navigator.clipboard?.writeText($("code").value).then(()=>$("msg").textContent="הועתק",()=>{})};
+$("imp").onclick=()=>{try{const d=JSON.parse($("code").value);if(!valid(d))throw 0;songs=d;cur=0;order=[];idx=0;save();show();$("msg").textContent="נטען"}catch(e){$("msg").textContent="הקוד לא תקין"}};
+
+let order=[],idx=0,stage=1,heard=0,guesser=null,revealed=false,awarded=false,tick;const score=[0,0];
+const teams=document.querySelectorAll(".team input");
+const now=()=>songs[order[idx]];
+const words=()=>now().h.split(/[,،;\n]/.test(now().h)?/[,،;\n]+/:/\s+/).map(w=>w.trim()).filter(Boolean);
+const live=()=>idx<order.length;
+const pts=()=>5;
+const maxStage=()=>Math.max(1,Math.min(10,words().length));
+const SECS=10;let left=SECS*1000,end=0;
+function drawTimer(){const t=Math.ceil(left/1000),r=$("ring");$("clock").textContent=t;r.style.setProperty("--p",left>0?left/(SECS*10)+"%":"100%");r.classList.toggle("low",t<=3);r.classList.toggle("done",left<=0);
+  $("tGo").textContent=end?"⏸ עצור":left>0&&left<SECS*1000?"▶ המשך":"▶ התחל"}
+function pauseTimer(){if(end){left=Math.max(0,end-performance.now());end=0}clearInterval(tick);drawTimer()}
+function stopTimer(){clearInterval(tick);end=0;left=SECS*1000;drawTimer()}
+function beep(){const c=audio();[0,.25,.5].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain(),at=c.currentTime+d,len=i<2?.15:.6;
+  o.type="square";o.frequency.value=988;g.gain.setValueAtTime(.25,at);g.gain.setValueAtTime(.25,at+len-.03);g.gain.linearRampToValueAtTime(0,at+len);
+  o.connect(g).connect(c.destination);o.start(at);o.stop(at+len)})}
+function startTimer(){audio();if(left<=0)left=SECS*1000;end=performance.now()+left;clearInterval(tick);
+  tick=setInterval(()=>{left=Math.max(0,end-performance.now());if(!left){end=0;clearInterval(tick);beep()}drawTimer()},100);drawTimer()}
+function slots(id,items,label,n,count){$(id).replaceChildren(...Array.from({length:n},(_,i)=>{const d=document.createElement("div"),shown=live()&&(revealed||i<count),open=shown&&items[i];
+  d.className="slot"+(open?" open":"");d.textContent=open?items[i]:shown?"—":id==="words"?"🔒":i+1;d.setAttribute("aria-label",open?items[i]:label+" "+(i+1)+(shown?" לא הוגדר":" נעול"));return d}))}
+function paint(){requestAnimationFrame(fit);const ok=live();
+  const y=ok&&revealed?linkOf(now()):"",a=$("yt");a.hidden=!/^https?:\/\//i.test(y);
+  if(!a.hidden){a.href=y;a.textContent=y===defLink(now())&&YT[now().n][1]?"▶ קריוקי ביוטיוב":"▶ לשיר ביוטיוב"}
+  ["tGo","tZero","next"].forEach(i=>$(i).disabled=!ok);
+  $("prev").disabled=!order.length||idx===0;
+  const battle=ok&&!revealed&&guesser===null,guess=ok&&!revealed&&guesser!==null;
+  [0,1].forEach(t=>{const e=$("stuck"+t);e.hidden=!battle;e.textContent="🏆 "+teams[t].value+" ניצחו"});
+  $("right").hidden=$("undo2").hidden=!guess;$("hear").hidden=!ok||(!revealed&&!heard);
+  $("hear").textContent=revealed?"▶ נגן את הפתיחה":"▶ נגן שוב";
+  $("pass").hidden=$("reveal").hidden=!ok||revealed;$("pass").disabled=ok&&stage>=maxStage();
+  $("pass").textContent=guess?"❌ לא ניחשו, מילה הבאה":"⏭ דלג למילה הבאה";
+  document.querySelectorAll(".team").forEach((e,i)=>e.classList.toggle("on",ok&&guesser===i));
+  slots("words",ok?words():[],"מילה",10,stage);
+  if(battle||guess){const w=$("words").children[stage-1];if(w&&w.classList.contains("open"))w.classList.add("cur")}
+  slots("pills",ok?now().m.slice(0,10).map(x=>N[x[0]%12]):[],"תו",10,heard);
+  $("right").textContent=ok?`✅ ניחשו את השיר (+${pts()})`:"";
+  if(ok){$("round").textContent=`שיר ${idx+1}/${order.length} · מילה ${stage}/${maxStage()}`;
+    const pill=document.createElement("span");
+    const title=revealed?"🎶 התשובה":guess?"🎵 "+teams[guesser].value+" מנחשים את השיר":"⚔️ קרב על המילה";
+    pill.textContent=revealed?"ממשיכים לשיר הבא":guess?"ניחוש נכון שווה "+pts()+" נקודות":"";
+    $("turn").style.color=guess?`var(--t${guesser})`:"var(--ink)";$("turn").replaceChildren(title,...(pill.textContent?[document.createElement("br"),pill]:[]))}
+  else{$("turn").replaceChildren();$("round").textContent=order.length?"🏆 נגמרו השירים!":"עוד אין שירים מוכנים. הקליטו תווים בלשונית ההכנה."}}
+function round(){stopTimer();$("yt").hidden=true;stage=1;heard=0;guesser=null;revealed=awarded=false;$("answer").textContent="";paint()}
+function addPoint(t,d){score[t]=Math.max(0,score[t]+d);$("s"+t).textContent=score[t]}
+function reveal(){revealed=true;stopTimer();$("answer").textContent=now().n;paint();playNotes(now().m)}
+function newGame(){order=songs.map((s,i)=>i).filter(i=>songs[i].m.length>=2);
+  idx=0;addPoint(0,-score[0]);addPoint(1,-score[1]);round()}
+function fit(){const b=document.body,tv=!$("play").hidden&&innerWidth>=800&&innerWidth>innerHeight*1.3;
+  b.classList.toggle("tv",tv);b.style.zoom="";
+  if(tv)b.style.zoom=Math.min(innerWidth/1280,innerHeight/Math.max(640,b.offsetHeight))}
+addEventListener("resize",fit);
+function tab(p){$("play").hidden=!p;$("edit").hidden=p;$("tPlay").className=p?"main":"";$("tEdit").className=p?"":"main";
+  if(p){const ready=songs.map((s,i)=>i).filter(i=>songs[i].m.length>=2);
+    if(ready.join()!==[...order].sort((a,b)=>a-b).join())newGame();else paint()}else{stopTimer();show()}fit()}
+$("tPlay").onclick=()=>tab(true);$("tEdit").onclick=()=>tab(false);
+const opening=()=>playNotes(now().m.slice(0,revealed?now().m.length:heard));
+$("hear").onclick=opening;
+[0,1].forEach(t=>$("stuck"+t).onclick=()=>{stopTimer();guesser=t;addPoint(guesser,1);heard++;paint();opening()});
+$("undo2").onclick=()=>{stopTimer();addPoint(guesser,-1);guesser=null;heard--;paint()};
+$("pass").onclick=()=>{stopTimer();guesser=null;stage=Math.min(maxStage(),stage+1);paint()};
+$("right").onclick=()=>{stopTimer();addPoint(guesser,pts());awarded=true;reveal()};
+$("reveal").onclick=reveal;
+$("next").onclick=()=>{idx++;if(live())round();else{stopTimer();$("answer").textContent="";paint()}};
+$("prev").onclick=()=>{idx--;round()};
+let armed;
+$("reset").onclick=()=>{const b=$("reset");if(armed){clearTimeout(armed);armed=0;b.textContent="איפוס משחק";newGame()}
+  else{b.textContent="ללחוץ שוב לאישור איפוס";armed=setTimeout(()=>{armed=0;b.textContent="איפוס משחק"},3000)}};
+teams.forEach(i=>i.oninput=paint);
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&!$("play").hidden&&live()&&!$("hear").hidden&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();$("hear").click()}});
+$("tGo").onclick=()=>end?pauseTimer():startTimer();
+$("tZero").onclick=stopTimer;
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;addPoint(t,+b.dataset.d)});
+$("home").onclick=()=>{stopTimer();["play","edit"].forEach(i=>$(i).hidden=true);document.querySelector("header").hidden=true;$("start").hidden=false;fit()};
+const $n=i=>$("tn"+i).value.trim()||(i?"קבוצה ב":"קבוצה א");
+const parseNames=()=>$("names").value.split(/[\n,،;]+/).map(x=>x.trim()).filter(Boolean);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function splitTeams(list){const apart=$("apart").value.split(/[,،;]+/).map(x=>x.trim()).filter(Boolean).slice(0,2);
+  const n=list.length,k=n%2&&Math.random()<.5?Math.ceil(n/2):Math.floor(n/2);let d;
+  for(let i=0;i<1000;i++){const sh=shuffle(list);d=[sh.slice(0,k),sh.slice(k)];
+    if(apart.length<2||!apart.every(x=>list.includes(x))||!(d[0].includes(apart[0])===d[0].includes(apart[1])))break}
+  return d}
+const saveSetup=()=>{try{localStorage.setItem("sgg-setup",JSON.stringify({n:$("names").value,a:$("tn0").value,b:$("tn1").value,p:$("apart").value}))}catch(e){}
+  const c=parseNames().length;$("cnt").textContent=c?c+" משתתפים":""};
+try{const o=JSON.parse(localStorage.getItem("sgg-setup"));if(o){$("names").value=o.n||"";$("tn0").value=o.a||"קבוצה א";$("tn1").value=o.b||"קבוצה ב";$("apart").value=o.p||""}}catch(e){}
+["names","tn0","tn1","apart"].forEach(i=>$(i).addEventListener("input",saveSetup));saveSetup();
+const applyNames=()=>[0,1].forEach(i=>{teams[i].value=$n(i)});
+function showTeams(d){$("drawn").hidden=$("clearTeams").hidden=false;d.forEach((t,i)=>{$("dn"+i).textContent=$n(i);$("d"+i).textContent=$("m"+i).textContent=t.join(" · ")});applyNames();fit()}
+$("draw").onclick=()=>{const list=parseNames();if(list.length<2){$("cnt").textContent="צריך לפחות 2 משתתפים";return}
+  const d=splitTeams(list);showTeams(d);runDraw(d)};
+$("clearTeams").onclick=()=>{$("drawn").hidden=$("clearTeams").hidden=true;[0,1].forEach(i=>$("d"+i).textContent=$("m"+i).textContent="");fit()};
+let fxRaf=0,fxTimer=0;
+function note(f,at,len){try{const c=audio(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+at;o.type="triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(c.destination);o.start(t);o.stop(t+len)}catch(e){}}
+function closeDraw(){cancelAnimationFrame(fxRaf);clearTimeout(fxTimer);$("fx").hidden=true}
+function runDraw(d){
+  cancelAnimationFrame(fxRaf);clearTimeout(fxTimer);const fx=$("fx");fx.querySelectorAll(".fxchip,.confetti").forEach(e=>e.remove());
+  fx.hidden=false;fx.classList.remove("done");$("fxTitle").textContent="🎲 מגרילים קבוצות…";
+  const mx=Math.max(d[0].length,d[1].length),ft=$("fxTeams"),slotEls=[];ft.replaceChildren();
+  fx.style.setProperty("--sh",Math.max(24,Math.min(86,innerHeight*.5/(mx+1.5)))+"px");
+  d.forEach((tm,t)=>{const div=document.createElement("div"),b=document.createElement("b");b.textContent=$n(t);div.append(b);
+    slotEls[t]=tm.map(()=>{const sp=document.createElement("span");sp.className="fxslot";div.append(sp);return sp});ft.append(div)});
+  const chips=[];for(let i=0;i<mx;i++)[0,1].forEach(t=>{if(i<d[t].length)chips.push({name:d[t][i],t,slot:slotEls[t][i]})});
+  const N=chips.length;fx.style.setProperty("--cf",N>12?"clamp(15px,3.4vmin,34px)":N>8?"clamp(18px,4.4vmin,46px)":"");
+  shuffle(chips).forEach((c,i)=>{c.a=i*2*Math.PI/N;c.el=document.createElement("div");c.el.className="fxchip";c.el.textContent=c.name;fx.append(c.el)});
+  const SPIN=3000,STEP=Math.max(350,Math.min(1100,6600/N)),FLY=800;
+  const order=[];for(let i=0;i<mx;i++)[0,1].forEach(t=>{const c=chips.find(x=>x.t===t&&x.slot===slotEls[t][i]);if(c)order.push(c)});
+  order.forEach((c,i)=>c.go=SPIN+i*STEP);
+  const end=order[order.length-1].go+FLY;let start=0,prev=0,angle=0,lastTick=0,done=false;
+  const frame=now=>{start=start||now;const t=now-start,dt=Math.min(50,now-(prev||now))/1000;prev=now;
+    const speed=1.2+6*Math.max(0,1-t/end);angle+=speed*dt;
+    if(t<SPIN&&t-lastTick>900/speed){lastTick=t;note(660,0,.06)}
+    const o=$("orbit").getBoundingClientRect(),cx=o.left+o.width/2,cy=o.top+o.height/2;
+    chips.forEach(c=>{const w=c.el.offsetWidth,h=c.el.offsetHeight,rx=Math.max(0,Math.min(o.width/2-w/2,o.height*1.1)),ry=Math.max(0,o.height/2-h/2);
+      let x=cx+rx*Math.cos(c.a+angle),y=cy+ry*Math.sin(c.a+angle);
+      if(t>=c.go){if(!c.from){c.from=[x,y];c.el.classList.add("t"+c.t)}
+        const k=Math.min(1,(t-c.go)/FLY),e=1-Math.pow(1-k,3),s=c.slot.getBoundingClientRect();
+        x=c.from[0]+(s.left+s.width/2-c.from[0])*e;y=c.from[1]+(s.top+s.height/2-c.from[1])*e;
+        if(k===1&&!c.landed){c.landed=true;note(c.t?523:784,0,.35)}}
+      c.el.style.transform=`translate(${x-w/2}px,${y-h/2}px)`});
+    if(t>=end&&!done){done=true;fx.classList.add("done");fxTimer=setTimeout(closeDraw,6000);$("fxTitle").textContent="🎉 אלה הקבוצות!";
+      [523,659,784,1047].forEach((f,i)=>note(f,.3+i*.13,i<3?.2:.8));
+      for(let i=0;i<90;i++){const p=document.createElement("i");p.className="confetti";p.style.cssText=`left:${Math.random()*100}%;background:${["#fbbf24","#06b6d4","#ec4899","#10b981","#fff"][i%5]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;p.onanimationend=()=>p.remove();fx.append(p)}}
+    fxRaf=requestAnimationFrame(frame)};
+  fxRaf=requestAnimationFrame(frame)}
+$("fxClose").onclick=closeDraw;
+$("fxGo").onclick=closeDraw;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fx").hidden)closeDraw()});
+$("begin").onclick=()=>{audio();applyNames();$("start").hidden=true;document.querySelector("header").hidden=false;tab(true)};
+</script>
+</body>
+</html>
